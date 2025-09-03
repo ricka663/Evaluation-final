@@ -1,0 +1,107 @@
+openapi: 3.0.3
+info:
+  title: STD24001
+  version: 1.0.0
+  description: "La specification de STD24001"
+
+paths:
+  /health:
+    get:
+      summary: Vérifie l'état du service
+      responses:
+        '200':
+          description: Retourne le texte "Ok"
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Ok
+
+  /phones:
+    post:
+      summary: Créer un nouveau téléphone
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Phone'
+      responses:
+        '201':
+          description: Téléphone créé avec succès
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Phone added successfully
+                  phone:
+                    $ref: '#/components/schemas/Phone'
+
+    get:
+      summary: Récupérer la liste des téléphones sauvegardés
+      responses:
+        '200':
+          description: Liste de téléphones
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Phone'
+
+  /phones/{id}:
+    get:
+      summary: Récupérer un téléphone par son identifiant
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Téléphone trouvé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Phone'
+        '404':
+          description: Téléphone non trouvé
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+                    example: "Phone with id 'xxx' not found"
+
+components:
+  schemas:
+    Characteristic:
+      type: object
+      properties:
+        ram_memory:
+          type: integer
+          example: 8
+        rom_memory:
+          type: integer
+          example: 128
+
+    Phone:
+      type: object
+      properties:
+        identifier:
+          type: string
+          example: "phn001"
+        brand:
+          type: string
+          example: "Samsung"
+        model:
+          type: string
+          example: "Galaxy S22"
+        characteristics:
+          $ref: '#/components/schemas/Characteristic'
